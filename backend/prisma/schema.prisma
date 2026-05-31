@@ -1,0 +1,230 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  director
+  field
+  analyst
+}
+
+enum PresenceStatus {
+  online
+  field
+  offline
+}
+
+enum RequestPriority {
+  critical
+  high
+  medium
+  low
+}
+
+enum RequestStatus {
+  draft
+  scheduled
+  in_progress
+  review
+  completed
+  archived
+}
+
+enum TerrainType {
+  wetland
+  industrial
+  forest
+  coastal
+  urban
+  agricultural
+}
+
+enum ResearchGoal {
+  baseline
+  contamination
+  water_control
+  soil_recovery
+  impact_assessment
+}
+
+enum ThresholdState {
+  normal
+  attention
+  critical
+}
+
+enum AttachmentKind {
+  photo
+  document
+  sample
+}
+
+enum FieldVisitStatus {
+  planned
+  active
+  complete
+}
+
+enum ReportStatus {
+  draft
+  issued
+  accepted
+}
+
+model User {
+  id             String             @id @default(cuid())
+  username       String             @unique
+  email          String             @unique
+  passwordHash   String
+  name           String
+  role           UserRole
+  title          String
+  team           String
+  avatar         String
+  location       String
+  status         PresenceStatus     @default(online)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  requestedItems ResearchRequest[]  @relation("RequestRequester")
+  authoredReports Report[]          @relation("ReportAuthor")
+  authoredComments Comment[]
+  auditEvents    AuditEvent[]
+  uploads        Attachment[]
+}
+
+model CrewTeam {
+  id         String             @id @default(cuid())
+  code       String             @unique
+  label      String
+  region     String
+  readiness  Int
+  members    Json
+  transport  Json
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+  requests   ResearchRequest[]
+  fieldVisits FieldVisit[]
+}
+
+model ResearchRequest {
+  id                     String           @id @default(cuid())
+  number                 String           @unique
+  title                  String
+  territoryName          String
+  lat                    Float
+  lng                    Float
+  areaKm2                Float
+  terrainType            TerrainType
+  goal                   ResearchGoal
+  objective              String
+  priority               RequestPriority
+  status                 RequestStatus    @default(draft)
+  targetDate             DateTime
+  riskIndex              Int              @default(0)
+  ecologicalPressure     Int              @default(0)
+  comment                String
+  additionalInstructions Json
+  tags                   Json
+  requesterId            String
+  crewTeamId             String?
+  reportId               String?          @unique
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+  requester              User             @relation("RequestRequester", fields: [requesterId], references: [id])
+  crewTeam               CrewTeam?        @relation(fields: [crewTeamId], references: [id])
+  fieldVisit             FieldVisit?
+  comments               Comment[]
+  history                AuditEvent[]
+  report                 Report?
+  attachments            Attachment[]
+}
+
+model FieldVisit {
+  id           String           @id @default(cuid())
+  requestId    String           @unique
+  crewTeamId   String
+  status       FieldVisitStatus @default(planned)
+  plannedAt    DateTime
+  startedAt    DateTime?
+  completedAt  DateTime?
+  progress     Int              @default(0)
+  weather      String
+  equipment    Json
+  observations Json
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  request      ResearchRequest  @relation(fields: [requestId], references: [id])
+  crewTeam     CrewTeam         @relation(fields: [crewTeamId], references: [id])
+  metrics      FieldMetric[]
+  attachments  Attachment[]
+}
+
+model FieldMetric {
+  id           String         @id @default(cuid())
+  fieldVisitId String
+  label        String
+  unit         String
+  value        Float
+  threshold    ThresholdState
+  delta        Float          @default(0)
+  createdAt    DateTime       @default(now())
+  fieldVisit   FieldVisit     @relation(fields: [fieldVisitId], references: [id])
+}
+
+model Attachment {
+  id                String            @id @default(cuid())
+  requestId         String?
+  fieldVisitId      String?
+  uploadedById      String
+  kind              AttachmentKind
+  fileName          String
+  storagePath       String
+  mimeType          String
+  size              Int
+  publicUrl         String
+  createdAt         DateTime          @default(now())
+  request           ResearchRequest?  @relation(fields: [requestId], references: [id])
+  fieldVisit        FieldVisit?       @relation(fields: [fieldVisitId], references: [id])
+  uploadedBy        User              @relation(fields: [uploadedById], references: [id])
+}
+
+model Comment {
+  id         String          @id @default(cuid())
+  requestId  String
+  authorId   String
+  text       String
+  createdAt  DateTime        @default(now())
+  request    ResearchRequest @relation(fields: [requestId], references: [id])
+  author     User            @relation(fields: [authorId], references: [id])
+}
+
+model AuditEvent {
+  id         String          @id @default(cuid())
+  requestId  String
+  actorId    String
+  title      String
+  description String
+  createdAt  DateTime        @default(now())
+  request    ResearchRequest @relation(fields: [requestId], references: [id])
+  actor      User            @relation(fields: [actorId], references: [id])
+}
+
+model Report {
+  id                 String           @id @default(cuid())
+  requestId          String           @unique
+  title              String
+  status             ReportStatus     @default(draft)
+  generatedAt        DateTime         @default(now())
+  authorId           String
+  contaminationRisk  ThresholdState
+  executiveSummary   String
+  recommendations    Json
+  keyFindings        Json
+  request            ResearchRequest  @relation(fields: [requestId], references: [id])
+  author             User             @relation("ReportAuthor", fields: [authorId], references: [id])
+}
