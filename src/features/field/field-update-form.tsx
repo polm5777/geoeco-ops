@@ -44,10 +44,10 @@ export function FieldUpdateForm({
       status: request.status === 'archived' || request.status === 'draft' ? 'scheduled' : request.status,
       progress: request.fieldVisit.progress,
       observation: '',
-      metricLabel: request.fieldVisit.metrics[0]?.label ?? 'Новая полевая метрика',
-      metricValue: request.fieldVisit.metrics[0]?.value ?? 0,
-      metricUnit: request.fieldVisit.metrics[0]?.unit ?? 'ед.',
-      metricThreshold: request.fieldVisit.metrics[0]?.threshold ?? 'normal',
+      metricLabel: '',
+      metricValue: 0,
+      metricUnit: '',
+      metricThreshold: 'normal',
     },
   })
 
@@ -56,10 +56,10 @@ export function FieldUpdateForm({
       status: request.status === 'archived' || request.status === 'draft' ? 'scheduled' : request.status,
       progress: request.fieldVisit.progress,
       observation: '',
-      metricLabel: request.fieldVisit.metrics[0]?.label ?? 'Новая полевая метрика',
-      metricValue: request.fieldVisit.metrics[0]?.value ?? 0,
-      metricUnit: request.fieldVisit.metrics[0]?.unit ?? 'ед.',
-      metricThreshold: request.fieldVisit.metrics[0]?.threshold ?? 'normal',
+      metricLabel: '',
+      metricValue: 0,
+      metricUnit: '',
+      metricThreshold: 'normal',
     })
   }, [form, request])
 
@@ -137,7 +137,7 @@ export function FieldUpdateForm({
         </FormField>
 
         <FormField error={form.formState.errors.metricLabel?.message} label="Метрика">
-          <Input placeholder="pH почвы" {...form.register('metricLabel')} />
+          <Input placeholder="Например: кислотность" {...form.register('metricLabel')} />
         </FormField>
 
         <FormField error={form.formState.errors.metricValue?.message} label="Значение">
@@ -145,7 +145,7 @@ export function FieldUpdateForm({
         </FormField>
 
         <FormField error={form.formState.errors.metricUnit?.message} label="Единица">
-          <Input placeholder="мг/кг" {...form.register('metricUnit')} />
+          <Input placeholder="Например: pH, мг/кг, %" {...form.register('metricUnit')} />
         </FormField>
 
         <FormField error={form.formState.errors.metricThreshold?.message} label="Оценка">

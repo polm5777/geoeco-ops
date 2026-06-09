@@ -2,6 +2,7 @@ import { apiRequest, buildAssetUrl } from '@/services/api-client'
 import type {
   Attachment,
   AiRequestSummary,
+  BulkAssignRequestsInput,
   CrewTeam,
   DashboardSnapshot,
   FieldUpdateInput,
@@ -312,6 +313,24 @@ export const geoecoService = {
     return this.getRequestById(input.requestId)
   },
 
+  async assignRequestsToCrew(input: BulkAssignRequestsInput) {
+    const requests = await apiRequest<ApiResearchRequest[]>('/requests/bulk/assign', {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    })
+
+    return requests.map(mapRequest)
+  },
+
+  async archiveRequests(requestIds: string[]) {
+    const requests = await apiRequest<ApiResearchRequest[]>('/requests/bulk/archive', {
+      method: 'PATCH',
+      body: JSON.stringify({ requestIds }),
+    })
+
+    return requests.map(mapRequest)
+  },
+
   async uploadRequestPhoto(requestId: string, file: File) {
     const formData = new FormData()
     formData.append('file', file)
@@ -352,6 +371,8 @@ export type GeoecoService = {
   getRequestById: (requestId: string) => Promise<ResearchRequest>
   createRequest: (input: NewResearchRequestInput) => Promise<ResearchRequest>
   submitFieldUpdate: (input: FieldUpdateInput) => Promise<ResearchRequest>
+  assignRequestsToCrew: (input: BulkAssignRequestsInput) => Promise<ResearchRequest[]>
+  archiveRequests: (requestIds: string[]) => Promise<ResearchRequest[]>
   uploadRequestPhoto: (requestId: string, file: File) => Promise<ResearchRequest>
   generateRequestSummary: (requestId: string) => Promise<AiRequestSummary>
   listReports: () => Promise<Report[]>

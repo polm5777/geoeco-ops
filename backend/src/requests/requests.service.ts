@@ -1,7 +1,9 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
 
 import type { FieldVisitStatus, UserRole } from '../common/domain.types'
 import { PrismaService } from '../prisma.service'
+import { BulkArchiveRequestsDto } from './dto/bulk-archive-requests.dto'
+import { BulkAssignRequestsDto } from './dto/bulk-assign-requests.dto'
 import { CreateRequestDto } from './dto/create-request.dto'
 import { FieldUpdateDto } from './dto/field-update.dto'
 
@@ -114,6 +116,118 @@ export class RequestsService {
     })
   }
 
+  async bulkAssign(dto: BulkAssignRequestsDto, currentUser: { id: string; role: UserRole }) {
+    if (currentUser.role !== 'director') {
+      throw new ForbiddenException('Назначение бригады доступно только руководителю')
+    }
+
+    const crewTeam = await this.prisma.crewTeam.findUnique({
+      where: { id: dto.crewTeamId },
+    })
+
+    if (!crewTeam) {
+      throw new NotFoundException('Бригада не найдена')
+    }
+
+    const requests = await this.prisma.researchRequest.findMany({
+      where: {
+        OR: [{ id: { in: dto.requestIds } }, { number: { in: dto.requestIds } }],
+      },
+      include: { fieldVisit: true },
+    })
+
+    if (!requests.length) {
+      throw new BadRequestException('Не выбраны заявки для назначения')
+    }
+
+    await this.prisma.$transaction(
+      requests.map((request) => {
+        const nextStatus = ['draft', 'archived'].includes(request.status) ? 'scheduled' : request.status
+        const nextVisitStatus: FieldVisitStatus =
+          nextStatus === 'completed' || nextStatus === 'review'
+            ? 'complete'
+            : nextStatus === 'in_progress'
+              ? 'active'
+              : 'planned'
+
+        return this.prisma.researchRequest.update({
+          where: { id: request.id },
+          data: {
+            crewTeamId: crewTeam.id,
+            status: nextStatus,
+            updatedAt: new Date(),
+            fieldVisit: request.fieldVisit
+              ? {
+                  update: {
+                    crewTeamId: crewTeam.id,
+                    plannedAt: request.targetDate,
+                    status: nextVisitStatus,
+                  },
+                }
+              : {
+                  create: {
+                    crewTeamId: crewTeam.id,
+                    plannedAt: request.targetDate,
+                    status: nextVisitStatus,
+                    progress: 0,
+                    weather: 'Не указано',
+                    equipment: [],
+                    observations: [],
+                  },
+                },
+            history: {
+              create: {
+                actorId: currentUser.id,
+                title: 'Назначена бригада',
+                description: `Заявка назначена на ${crewTeam.label}.`,
+              },
+            },
+          },
+        })
+      }),
+    )
+
+    return this.findAll()
+  }
+
+  async bulkArchive(dto: BulkArchiveRequestsDto, currentUser: { id: string; role: UserRole }) {
+    if (currentUser.role !== 'director') {
+      throw new ForbiddenException('Архивация заявок доступна только руководителю')
+    }
+
+    const requests = await this.prisma.researchRequest.findMany({
+      where: {
+        OR: [{ id: { in: dto.requestIds } }, { number: { in: dto.requestIds } }],
+      },
+      select: { id: true },
+    })
+
+    if (!requests.length) {
+      throw new BadRequestException('Не выбраны заявки для архивации')
+    }
+
+    await this.prisma.$transaction(
+      requests.map((request) =>
+        this.prisma.researchRequest.update({
+          where: { id: request.id },
+          data: {
+            status: 'archived',
+            updatedAt: new Date(),
+            history: {
+              create: {
+                actorId: currentUser.id,
+                title: 'Заявка перенесена в архив',
+                description: 'Заявка исключена из активного реестра и перенесена в архив.',
+              },
+            },
+          },
+        }),
+      ),
+    )
+
+    return this.findAll()
+  }
+
   async fieldUpdate(requestId: string, dto: FieldUpdateDto, currentUser: { id: string; role: UserRole }) {
     if (currentUser.role !== 'field' && currentUser.role !== 'director') {
       throw new ForbiddenException('Полевое обновление недоступно для этой роли')
@@ -123,7 +237,11 @@ export class RequestsService {
       where: {
         OR: [{ id: requestId }, { number: requestId }],
       },
-      include: { fieldVisit: true },
+      include: {
+        fieldVisit: {
+          include: { metrics: true },
+        },
+      },
     })
 
     if (!request || !request.fieldVisit) {
@@ -131,46 +249,82 @@ export class RequestsService {
     }
 
     const visitStatus: FieldVisitStatus =
-      dto.status === 'completed' ? 'complete' : dto.status === 'in_progress' ? 'active' : 'planned'
+      dto.status === 'completed' || dto.status === 'review' ? 'complete' : dto.status === 'in_progress' ? 'active' : 'planned'
+    const normalizedObservation = dto.observation.trim()
+    const normalizedMetricLabel = dto.metricLabel.trim()
+    const normalizedMetricUnit = dto.metricUnit.trim()
+    const observations = Array.isArray(request.fieldVisit.observations) ? (request.fieldVisit.observations as string[]) : []
+    const hasObservation = observations.some((observation) => normalizeText(observation) === normalizeText(normalizedObservation))
+    const existingMetric = request.fieldVisit.metrics.find(
+      (metric) =>
+        normalizeText(metric.label) === normalizeText(normalizedMetricLabel) &&
+        normalizeText(metric.unit) === normalizeText(normalizedMetricUnit),
+    )
+    const metricChanged =
+      !existingMetric ||
+      existingMetric.value !== dto.metricValue ||
+      existingMetric.threshold !== dto.metricThreshold
+    const shouldCreateHistory =
+      request.status !== dto.status ||
+      request.fieldVisit.progress !== dto.progress ||
+      !hasObservation ||
+      metricChanged
 
-    return this.prisma.researchRequest.update({
-      where: { id: request.id },
-      data: {
-        status: dto.status,
-        updatedAt: new Date(),
-        fieldVisit: {
-          update: {
-            status: visitStatus,
-            progress: dto.progress,
-            startedAt: dto.status === 'in_progress' && !request.fieldVisit.startedAt ? new Date() : request.fieldVisit.startedAt,
-            completedAt: dto.status === 'completed' ? new Date() : null,
-            observations: [
-              ...(Array.isArray(request.fieldVisit.observations) ? (request.fieldVisit.observations as string[]) : []),
-              dto.observation,
-            ],
-            metrics: {
-              create: {
-                label: dto.metricLabel,
-                unit: dto.metricUnit,
-                value: dto.metricValue,
-                threshold: dto.metricThreshold,
-                delta: 0,
-              },
+    const metricOperation = existingMetric
+      ? this.prisma.fieldMetric.update({
+          where: { id: existingMetric.id },
+          data: {
+            value: dto.metricValue,
+            threshold: dto.metricThreshold,
+            delta: dto.metricValue - existingMetric.value,
+          },
+        })
+      : this.prisma.fieldMetric.create({
+          data: {
+            fieldVisitId: request.fieldVisit.id,
+            label: normalizedMetricLabel,
+            unit: normalizedMetricUnit,
+            value: dto.metricValue,
+            threshold: dto.metricThreshold,
+            delta: 0,
+          },
+        })
+
+    await this.prisma.$transaction([
+      metricOperation,
+      this.prisma.researchRequest.update({
+        where: { id: request.id },
+        data: {
+          status: dto.status,
+          updatedAt: new Date(),
+          fieldVisit: {
+            update: {
+              status: visitStatus,
+              progress: dto.progress,
+              startedAt: dto.status === 'in_progress' && !request.fieldVisit.startedAt ? new Date() : request.fieldVisit.startedAt,
+              completedAt: dto.status === 'completed' ? new Date() : null,
+              observations: hasObservation ? observations : [...observations, normalizedObservation],
             },
           },
+          history: shouldCreateHistory
+            ? {
+                create: {
+                  actorId: currentUser.id,
+                  title: 'Полевое обновление',
+                  description: existingMetric
+                    ? `Статус изменен на ${dto.status}, обновлено наблюдение и полевая метрика.`
+                    : `Статус изменен на ${dto.status}, добавлено наблюдение и новая метрика.`,
+                },
+              }
+            : undefined,
         },
-        history: {
-          create: {
-            actorId: currentUser.id,
-            title: 'Полевое обновление',
-            description: `Статус изменен на ${dto.status}, добавлено наблюдение и новая метрика.`,
-          },
-        },
-      },
-      include: {
-        fieldVisit: { include: { metrics: true, attachments: true } },
-        history: true,
-      },
-    })
+      }),
+    ])
+
+    return this.findOne(request.id)
   }
+}
+
+function normalizeText(value: string) {
+  return value.trim().replace(/\s+/g, ' ').toLowerCase()
 }

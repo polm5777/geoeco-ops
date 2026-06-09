@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { UserCircle2 } from 'lucide-react'
 import { startTransition, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -13,30 +12,6 @@ import { Card } from '@/shared/ui/card'
 import { FormField } from '@/shared/ui/form-field'
 import { Input } from '@/shared/ui/input'
 import { Select } from '@/shared/ui/select'
-
-const demoAccounts = [
-  {
-    roleLabel: 'Руководитель',
-    name: 'Екатерина Власова',
-    title: 'Начальник геоэкологического отдела',
-    username: 'рук01',
-    password: 'Рук2026!',
-  },
-  {
-    roleLabel: 'Начальник бригады',
-    name: 'Игорь Плотников',
-    title: 'Начальник полевой бригады',
-    username: 'поле01',
-    password: 'Поле2026!',
-  },
-  {
-    roleLabel: 'Аналитик',
-    name: 'Марина Белова',
-    title: 'Ведущий аналитик',
-    username: 'аналитик01',
-    password: 'Аналитика2026!',
-  },
-] as const
 
 const loginSchema = z.object({
   username: z.string().min(1, 'Введите логин'),
@@ -104,7 +79,7 @@ export function LoginForm() {
   }
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_0.95fr]">
+    <div className="mx-auto max-w-2xl">
       <Card className="space-y-6 p-8" variant="elevated">
         <div className="flex gap-2 rounded-[18px] border border-[color:var(--border-soft)] bg-[color:var(--surface-muted)] p-1">
           <button
@@ -150,7 +125,7 @@ export function LoginForm() {
             </div>
 
             <FormField error={loginForm.formState.errors.username?.message} label="Логин">
-              <Input autoComplete="username" placeholder="рук01" {...loginForm.register('username')} />
+              <Input autoComplete="username" placeholder="Введите логин" {...loginForm.register('username')} />
             </FormField>
 
             <FormField error={loginForm.formState.errors.password?.message} label="Пароль">
@@ -243,38 +218,6 @@ export function LoginForm() {
         )}
       </Card>
 
-      <Card className="space-y-4 p-6" variant="subtle">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[color:var(--text-primary)]">
-          <UserCircle2 className="h-4 w-4" />
-          Тестовые учетные записи
-        </div>
-        <div className="space-y-3">
-          {demoAccounts.map((account) => (
-            <button
-              key={account.username}
-              className="w-full rounded-[var(--radius-lg)] border border-[color:var(--border-soft)] bg-white px-4 py-4 text-left shadow-[var(--shadow-soft)] transition hover:-translate-y-0.5"
-              onClick={() => {
-                setMode('login')
-                loginForm.setValue('username', account.username)
-                loginForm.setValue('password', account.password)
-              }}
-              type="button"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="font-semibold text-[color:var(--text-primary)]">{account.name}</p>
-                  <p className="mt-1 text-xs text-[color:var(--text-muted)]">{account.title}</p>
-                </div>
-                <Badge tone="neutral">{account.roleLabel}</Badge>
-              </div>
-              <div className="mt-3 grid gap-2 text-sm text-[color:var(--text-secondary)]">
-                <span>Логин: {account.username}</span>
-                <span>Пароль: {account.password}</span>
-              </div>
-            </button>
-          ))}
-        </div>
-      </Card>
     </div>
   )
 }

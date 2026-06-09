@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { geoecoService } from '@/services/geoeco.service'
-import type { FieldUpdateInput, NewResearchRequestInput } from '@/shared/types/domain'
+import type { BulkAssignRequestsInput, FieldUpdateInput, NewResearchRequestInput } from '@/shared/types/domain'
 
 const queryKeys = {
   dashboard: ['dashboard'] as const,
@@ -76,6 +76,32 @@ export function useSubmitFieldUpdate() {
       queryClient.invalidateQueries({ queryKey: queryKeys.requests })
       queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
       queryClient.setQueryData(queryKeys.request(updatedRequest.id), updatedRequest)
+    },
+  })
+}
+
+export function useAssignRequestsToCrew() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (payload: BulkAssignRequestsInput) => geoecoService.assignRequestsToCrew(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.requests })
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
+      queryClient.invalidateQueries({ queryKey: queryKeys.reports })
+    },
+  })
+}
+
+export function useArchiveRequests() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (requestIds: string[]) => geoecoService.archiveRequests(requestIds),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.requests })
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard })
+      queryClient.invalidateQueries({ queryKey: queryKeys.reports })
     },
   })
 }

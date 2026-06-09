@@ -8,6 +8,41 @@ import { Button } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PriorityBadge, RequestStatusBadge, ThresholdBadge } from '@/shared/ui/status-badge'
+import type { AuditEvent, Metric } from '@/shared/types/domain'
+
+function normalizeText(value: string) {
+  return value.trim().replace(/\s+/g, ' ').toLowerCase()
+}
+
+function uniqueMetrics(metrics: Metric[]) {
+  const metricMap = new Map<string, Metric>()
+
+  for (const metric of metrics) {
+    metricMap.set(`${normalizeText(metric.label)}|${normalizeText(metric.unit)}`, metric)
+  }
+
+  return Array.from(metricMap.values())
+}
+
+function uniqueObservations(observations: string[]) {
+  const observationMap = new Map<string, string>()
+
+  for (const observation of observations) {
+    observationMap.set(normalizeText(observation), observation)
+  }
+
+  return Array.from(observationMap.values())
+}
+
+function uniqueHistoryEvents(events: AuditEvent[]) {
+  const eventMap = new Map<string, AuditEvent>()
+
+  for (const event of events) {
+    eventMap.set(`${normalizeText(event.title)}|${normalizeText(event.description)}`, event)
+  }
+
+  return Array.from(eventMap.values())
+}
 
 export function ResearchDetailPage() {
   const { requestId = '' } = useParams()
@@ -17,6 +52,10 @@ export function ResearchDetailPage() {
   if (!request) {
     return null
   }
+
+  const metrics = uniqueMetrics(request.fieldVisit.metrics)
+  const observations = uniqueObservations(request.fieldVisit.observations)
+  const historyEvents = uniqueHistoryEvents(request.history)
 
   return (
     <div className="space-y-6">
@@ -127,7 +166,7 @@ export function ResearchDetailPage() {
             <h2 className="mt-2 text-xl font-semibold text-[color:var(--text-primary)]">Полевые метрики и наблюдения</h2>
           </div>
           <div className="space-y-3">
-            {request.fieldVisit.metrics.map((metric) => (
+            {metrics.map((metric) => (
               <Card key={metric.id} className="p-4" variant="subtle">
                 <div className="flex items-center justify-between">
                   <div>
@@ -152,7 +191,7 @@ export function ResearchDetailPage() {
       <div className="grid gap-5 xl:grid-cols-[1fr_0.95fr]">
         <Card className="space-y-4 p-6" variant="elevated">
           <h2 className="text-xl font-semibold text-[color:var(--text-primary)]">Полевые наблюдения</h2>
-          {request.fieldVisit.observations.map((observation) => (
+          {observations.map((observation) => (
             <Card key={observation} className="p-4 text-sm leading-7 text-[color:var(--text-secondary)]" variant="subtle">
               {observation}
             </Card>
@@ -162,7 +201,7 @@ export function ResearchDetailPage() {
         <Card className="space-y-4 p-6" variant="elevated">
           <h2 className="text-xl font-semibold text-[color:var(--text-primary)]">История изменений</h2>
           <div className="space-y-4">
-            {request.history.map((event) => (
+            {historyEvents.map((event) => (
               <div key={event.id} className="relative border-l border-[color:var(--border-soft)] pl-5">
                 <div className="absolute -left-[5px] top-1 h-2.5 w-2.5 rounded-full bg-[color:var(--accent-500)]" />
                 <p className="font-semibold text-[color:var(--text-primary)]">{event.title}</p>

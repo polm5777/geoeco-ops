@@ -208,3 +208,8 @@ export interface FieldUpdateInput {
   metric: FieldMetricInput
   actorId: string
 }
+
+export interface BulkAssignRequestsInput {
+  requestIds: string[]
+  crewTeamId: string
+}
