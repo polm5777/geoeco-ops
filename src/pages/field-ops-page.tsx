@@ -60,8 +60,8 @@ export function FieldOpsPage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[0.82fr_1.18fr]">
-        <Card className="space-y-4 p-5" variant="elevated">
-          <div className="flex items-center justify-between">
+        <Card className="space-y-4 p-4 sm:p-5" variant="elevated">
+          <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--accent-600)]">
                 Очередь
@@ -97,7 +97,7 @@ export function FieldOpsPage() {
                       style={{ width: `${request.fieldVisit.progress}%` }}
                     />
                   </div>
-                  <div className="mt-2 flex items-center justify-between text-xs text-[color:var(--text-muted)]">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[color:var(--text-muted)]">
                     <span>{formatPercent(request.fieldVisit.progress)}</span>
                     <span>{formatDate(request.updatedAt)}</span>
                   </div>
@@ -124,7 +124,7 @@ export function FieldOpsPage() {
               />
 
               <div className="grid gap-4 xl:grid-cols-2">
-                <Card className="space-y-3 p-5" variant="subtle">
+                <Card className="space-y-3 p-4 sm:p-5" variant="subtle">
                   <h2 className="text-lg font-semibold text-[color:var(--text-primary)]">Условия на объекте</h2>
                   <div className="space-y-2 text-sm leading-6 text-[color:var(--text-secondary)]">
                     <p>Объект: {selectedRequest.territoryName}</p>
@@ -135,7 +135,7 @@ export function FieldOpsPage() {
                   </div>
                 </Card>
 
-                <Card className="space-y-3 p-5" variant="subtle">
+                <Card className="space-y-3 p-4 sm:p-5" variant="subtle">
                   <h2 className="text-lg font-semibold text-[color:var(--text-primary)]">Оснащение и вложения</h2>
                   <div className="flex flex-wrap gap-2">
                     {selectedRequest.fieldVisit.equipment.map((item) => (
@@ -152,7 +152,7 @@ export function FieldOpsPage() {
                 </Card>
               </div>
 
-              <Card className="space-y-3 p-5" variant="elevated">
+              <Card className="space-y-3 p-4 sm:p-5" variant="elevated">
                 <h2 className="text-lg font-semibold text-[color:var(--text-primary)]">Последние наблюдения</h2>
                 {selectedRequest.fieldVisit.observations.length ? (
                   <div className="space-y-2">

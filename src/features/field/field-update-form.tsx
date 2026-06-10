@@ -68,8 +68,8 @@ export function FieldUpdateForm({
   }
 
   return (
-    <Card className="space-y-4 p-5" variant="elevated">
-      <div className="flex items-center justify-between">
+    <Card className="space-y-4 p-4 sm:p-5" variant="elevated">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--accent-600)]">
             Полевой ввод

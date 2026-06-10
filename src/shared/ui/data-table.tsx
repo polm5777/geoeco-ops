@@ -56,9 +56,9 @@ export function DataTable<TData>({
   const to = Math.min((pagination.pageIndex + 1) * pagination.pageSize, data.length)
 
   return (
-    <div className="overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--border-soft)] bg-[color:var(--surface-strong)] shadow-[0_8px_22px_rgba(18,40,35,0.04)]">
+    <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--border-soft)] bg-[color:var(--surface-strong)] shadow-[0_8px_22px_rgba(18,40,35,0.04)] sm:rounded-[var(--radius-xl)]">
       <div className="overflow-x-auto">
-        <table className="min-w-full border-collapse text-left">
+        <table className="min-w-[760px] border-collapse text-left">
           <thead className="sticky top-0 z-10 bg-[linear-gradient(180deg,#fbfefd,#f5f8f7)]">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
@@ -69,7 +69,7 @@ export function DataTable<TData>({
                   return (
                     <th
                       key={header.id}
-                      className="px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--text-muted)]"
+                      className="px-3 py-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[color:var(--text-muted)] sm:px-4"
                     >
                       {header.isPlaceholder ? null : canSort ? (
                         <button
@@ -101,7 +101,7 @@ export function DataTable<TData>({
                 )}
               >
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className="px-4 py-3.5 align-top">
+                  <td key={cell.id} className="px-3 py-3 align-top sm:px-4 sm:py-3.5">
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
                 ))}
@@ -111,14 +111,14 @@ export function DataTable<TData>({
         </table>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-[color:var(--border-soft)] bg-[color:var(--surface-muted)]/65 px-4 py-3 text-sm md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-3 border-t border-[color:var(--border-soft)] bg-[color:var(--surface-muted)]/65 px-3 py-3 text-sm sm:px-4 md:flex-row md:items-center md:justify-between">
         <div className="text-[13px] text-[color:var(--text-secondary)]">
           {data.length ? `Показано ${from}-${to} из ${data.length}` : 'Нет данных'}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <select
-            className="h-10 rounded-[14px] border border-[color:var(--border-soft)] bg-white px-3 text-sm text-[color:var(--text-secondary)]"
+            className="h-10 min-w-28 flex-1 rounded-[14px] border border-[color:var(--border-soft)] bg-white px-3 text-sm text-[color:var(--text-secondary)] sm:flex-none"
             value={pagination.pageSize}
             onChange={(event) => table.setPageSize(Number(event.target.value))}
           >

@@ -85,7 +85,7 @@ export function RequestCreateForm() {
         navigate(`/studies/${request.id}`)
       })}
     >
-      <Card className="space-y-5 p-6" variant="elevated">
+      <Card className="space-y-5 p-4 sm:p-6" variant="elevated">
         <div className="grid gap-4 md:grid-cols-2">
           <FormField className="md:col-span-2" error={errors.title?.message} label="Название исследования">
             <Input placeholder="Контроль загрязнения хвостохранилища" {...register('title')} />
@@ -180,7 +180,7 @@ export function RequestCreateForm() {
       </Card>
 
       <div className="space-y-4">
-        <Card className="space-y-3 p-5" variant="subtle">
+        <Card className="space-y-3 p-4 sm:p-5" variant="subtle">
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--accent-600)]">
             Перед отправкой
           </p>
@@ -191,7 +191,7 @@ export function RequestCreateForm() {
           </div>
         </Card>
 
-        <Card className="space-y-3 p-5" variant="elevated">
+        <Card className="space-y-3 p-4 sm:p-5" variant="elevated">
           <p className="text-sm font-semibold text-[color:var(--text-primary)]">Действия</p>
           <Button className="w-full" disabled={createRequest.isPending} size="lg" type="submit">
             {createRequest.isPending ? 'Создаем заявку...' : 'Создать и открыть карточку'}

@@ -58,7 +58,7 @@ export function ResearchDetailPage() {
   const historyEvents = uniqueHistoryEvents(request.history)
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <PageHeader
         eyebrow={request.id}
         title={request.title}
@@ -69,7 +69,7 @@ export function ResearchDetailPage() {
         }
       />
 
-      <Card className="space-y-4 p-6" variant="elevated">
+      <Card className="space-y-4 p-4 sm:p-6" variant="elevated">
         <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[color:var(--accent-600)]">
@@ -79,6 +79,7 @@ export function ResearchDetailPage() {
             <h2 className="text-xl font-semibold text-[color:var(--text-primary)]">Краткий вывод по исследованию</h2>
           </div>
           <Button
+            className="w-full sm:w-auto"
             disabled={summaryMutation.isPending}
             type="button"
             variant="secondary"
@@ -112,8 +113,8 @@ export function ResearchDetailPage() {
         )}
       </Card>
 
-      <div className="grid gap-5 xl:grid-cols-[1.05fr_0.95fr]">
-        <Card className="space-y-5 p-6" variant="elevated">
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-[1.05fr_0.95fr]">
+        <Card className="space-y-5 p-4 sm:p-6" variant="elevated">
           <div className="flex flex-wrap gap-2">
             <RequestStatusBadge status={request.status} />
             <PriorityBadge priority={request.priority} />
@@ -160,7 +161,7 @@ export function ResearchDetailPage() {
           ) : null}
         </Card>
 
-        <Card className="space-y-4 p-6" variant="elevated">
+        <Card className="space-y-4 p-4 sm:p-6" variant="elevated">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[color:var(--accent-600)]">Метрики</p>
             <h2 className="mt-2 text-xl font-semibold text-[color:var(--text-primary)]">Полевые метрики и наблюдения</h2>
@@ -168,14 +169,14 @@ export function ResearchDetailPage() {
           <div className="space-y-3">
             {metrics.map((metric) => (
               <Card key={metric.id} className="p-4" variant="subtle">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="font-semibold text-[color:var(--text-primary)]">{metric.label}</p>
                     <div className="mt-2">
                       <ThresholdBadge threshold={metric.threshold} />
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-left sm:text-right">
                     <p className="text-xl font-semibold text-[color:var(--text-primary)]">
                       {metric.value} {metric.unit}
                     </p>
@@ -188,8 +189,8 @@ export function ResearchDetailPage() {
         </Card>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_0.95fr]">
-        <Card className="space-y-4 p-6" variant="elevated">
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-[1fr_0.95fr]">
+        <Card className="space-y-4 p-4 sm:p-6" variant="elevated">
           <h2 className="text-xl font-semibold text-[color:var(--text-primary)]">Полевые наблюдения</h2>
           {observations.map((observation) => (
             <Card key={observation} className="p-4 text-sm leading-7 text-[color:var(--text-secondary)]" variant="subtle">
@@ -198,7 +199,7 @@ export function ResearchDetailPage() {
           ))}
         </Card>
 
-        <Card className="space-y-4 p-6" variant="elevated">
+        <Card className="space-y-4 p-4 sm:p-6" variant="elevated">
           <h2 className="text-xl font-semibold text-[color:var(--text-primary)]">История изменений</h2>
           <div className="space-y-4">
             {historyEvents.map((event) => (
@@ -213,7 +214,7 @@ export function ResearchDetailPage() {
         </Card>
       </div>
 
-      <Card className="space-y-4 p-6" variant="elevated">
+      <Card className="space-y-4 p-4 sm:p-6" variant="elevated">
         <h2 className="text-xl font-semibold text-[color:var(--text-primary)]">Фотографии с объекта</h2>
         {request.fieldVisit.attachments.length ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

@@ -86,11 +86,15 @@
 
 html {
   scroll-behavior: smooth;
+  width: 100%;
+  overflow-x: hidden;
 }
 
 body {
   margin: 0;
   min-width: 320px;
+  width: 100%;
+  overflow-x: hidden;
   background:
     radial-gradient(circle at top left, rgba(21, 163, 144, 0.11), transparent 26%),
     radial-gradient(circle at 85% 0%, rgba(15, 84, 140, 0.08), transparent 24%),
@@ -120,6 +124,7 @@ button {
 
 #root {
   min-height: 100vh;
+  width: 100%;
 }
 
 h1,
@@ -173,6 +178,7 @@ button:focus-visible {
 }
 
 .maplibregl-popup-content {
+  max-width: calc(100vw - 48px);
   border-radius: 18px;
   border: 1px solid var(--border-soft);
   box-shadow: var(--shadow-card);
@@ -180,4 +186,21 @@ button:focus-visible {
 
 .maplibregl-popup-tip {
   display: none;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --radius-lg: 20px;
+    --radius-xl: 24px;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at top left, rgba(21, 163, 144, 0.1), transparent 34%),
+      linear-gradient(180deg, var(--canvas) 0%, var(--canvas-elevated) 100%);
+  }
+
+  .maplibregl-popup-content {
+    padding: 10px;
+  }
 }

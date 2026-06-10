@@ -320,8 +320,8 @@ export function RequestsPage() {
         </Card>
       </div>
 
-      <Card className="space-y-3.5 overflow-x-auto p-3" variant="elevated">
-        <div className="grid gap-2 xl:min-w-[1260px] xl:grid-cols-[minmax(260px,300px)_max-content_max-content] xl:items-center">
+      <Card className="space-y-3.5 overflow-hidden p-3" variant="elevated">
+        <div className="grid gap-2 xl:grid-cols-[minmax(260px,300px)_max-content_minmax(0,1fr)] xl:items-center">
           <div className="relative min-w-0">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[color:var(--text-muted)]" />
             <Input
@@ -332,7 +332,7 @@ export function RequestsPage() {
             />
           </div>
 
-          <div className="flex h-11 shrink-0 flex-nowrap items-center gap-1 rounded-[20px] border border-[color:var(--border-soft)] bg-[color:var(--surface-muted)] p-1">
+          <div className="flex h-11 max-w-full shrink-0 flex-nowrap items-center gap-1 overflow-x-auto rounded-[20px] border border-[color:var(--border-soft)] bg-[color:var(--surface-muted)] p-1">
             {filters.map((filter) => (
               <button
                 key={filter.value}
@@ -349,7 +349,7 @@ export function RequestsPage() {
             ))}
           </div>
 
-          <div className="flex flex-nowrap items-center gap-1.5 xl:justify-end">
+          <div className="flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 xl:justify-end xl:pb-0">
             <button
               className="inline-flex h-11 shrink-0 items-center gap-2 rounded-[18px] border border-[color:var(--border-soft)] bg-white px-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--text-secondary)] transition hover:bg-[color:var(--surface-muted)] disabled:pointer-events-none disabled:opacity-60"
               disabled={!selectedIds.length}
@@ -362,7 +362,7 @@ export function RequestsPage() {
             </button>
 
             <Button
-              className="h-11 min-w-[112px] justify-center rounded-[18px] px-3"
+              className="h-11 min-w-[112px] shrink-0 justify-center rounded-[18px] px-3"
               disabled={!selectedIds.length || !canManageRequests || !crews.length || isBulkActionPending}
               size="sm"
               type="button"
@@ -373,7 +373,7 @@ export function RequestsPage() {
               Назначить
             </Button>
             <Button
-              className="h-11 min-w-[104px] justify-center rounded-[18px] px-3"
+              className="h-11 min-w-[104px] shrink-0 justify-center rounded-[18px] px-3"
               disabled={!selectedRequests.length}
               size="sm"
               type="button"
@@ -384,7 +384,7 @@ export function RequestsPage() {
               Экспорт
             </Button>
             <Button
-              className="h-11 min-w-[100px] justify-center rounded-[18px] px-3"
+              className="h-11 min-w-[100px] shrink-0 justify-center rounded-[18px] px-3"
               disabled={!selectedIds.length || !canManageRequests || isBulkActionPending}
               size="sm"
               type="button"
@@ -403,7 +403,7 @@ export function RequestsPage() {
               <p className="text-sm font-semibold text-[color:var(--text-primary)]">Назначить выбранные заявки</p>
               <p className="text-xs text-[color:var(--text-muted)]">Будет обновлено заявок: {selectedIds.length}</p>
             </div>
-            <Select className="h-11 min-w-[240px] rounded-[16px]" value={crewToAssign} onChange={(event) => setCrewToAssign(event.target.value)}>
+            <Select className="h-11 w-full min-w-0 rounded-[16px] md:min-w-[240px]" value={crewToAssign} onChange={(event) => setCrewToAssign(event.target.value)}>
               <option value="" disabled>
                 Выберите бригаду
               </option>
@@ -413,7 +413,7 @@ export function RequestsPage() {
                 </option>
               ))}
             </Select>
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <Button
                 className="h-11 rounded-[16px]"
                 disabled={!crewToAssign || assignRequests.isPending}

@@ -138,7 +138,7 @@ export function DashboardPage() {
                   className="grid gap-2 rounded-[18px] border border-[color:var(--border-soft)] bg-[color:var(--surface-muted)] px-4 py-3 md:grid-cols-[minmax(0,1fr)_130px_110px]"
                 >
                   <div className="min-w-0">
-                    <Link className="truncate font-semibold text-[color:var(--text-primary)] hover:text-[color:var(--accent-600)]" to={`/studies/${request.id}`}>
+                    <Link className="block truncate font-semibold text-[color:var(--text-primary)] hover:text-[color:var(--accent-600)]" to={`/studies/${request.id}`}>
                       {request.title}
                     </Link>
                     <p className="truncate text-sm text-[color:var(--text-muted)]">{request.territoryName}</p>

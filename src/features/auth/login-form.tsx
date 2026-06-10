@@ -80,7 +80,7 @@ export function LoginForm() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Card className="space-y-6 p-8" variant="elevated">
+      <Card className="space-y-5 p-4 sm:space-y-6 sm:p-8" variant="elevated">
         <div className="flex gap-2 rounded-[18px] border border-[color:var(--border-soft)] bg-[color:var(--surface-muted)] p-1">
           <button
             className={`flex-1 rounded-[14px] px-4 py-2 text-sm font-medium transition ${
@@ -121,7 +121,7 @@ export function LoginForm() {
           >
             <div className="space-y-3">
               <Badge tone="teal">Авторизация</Badge>
-              <h2 className="text-3xl font-semibold text-[color:var(--text-primary)]">Вход во внутреннюю систему</h2>
+              <h2 className="text-2xl font-semibold text-[color:var(--text-primary)] sm:text-3xl">Вход во внутреннюю систему</h2>
             </div>
 
             <FormField error={loginForm.formState.errors.username?.message} label="Логин">
@@ -144,7 +144,7 @@ export function LoginForm() {
             ) : null}
 
             <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-              <Button className="sm:min-w-48" disabled={loginForm.formState.isSubmitting} size="lg" type="submit">
+              <Button className="w-full sm:w-auto sm:min-w-48" disabled={loginForm.formState.isSubmitting} size="lg" type="submit">
                 {loginForm.formState.isSubmitting ? 'Проверяем доступ...' : 'Войти'}
               </Button>
             </div>
@@ -164,7 +164,7 @@ export function LoginForm() {
           >
             <div className="space-y-3 md:col-span-2">
               <Badge tone="teal">Новый пользователь</Badge>
-              <h2 className="text-3xl font-semibold text-[color:var(--text-primary)]">Регистрация в системе</h2>
+              <h2 className="text-2xl font-semibold text-[color:var(--text-primary)] sm:text-3xl">Регистрация в системе</h2>
             </div>
 
             <FormField error={registerForm.formState.errors.name?.message} label="ФИО">
@@ -210,7 +210,7 @@ export function LoginForm() {
             ) : null}
 
             <div className="md:col-span-2">
-              <Button className="sm:min-w-48" disabled={registerForm.formState.isSubmitting} size="lg" type="submit">
+              <Button className="w-full sm:w-auto sm:min-w-48" disabled={registerForm.formState.isSubmitting} size="lg" type="submit">
                 {registerForm.formState.isSubmitting ? 'Создаем учетную запись...' : 'Зарегистрироваться'}
               </Button>
             </div>

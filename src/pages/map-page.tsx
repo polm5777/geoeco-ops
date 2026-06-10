@@ -15,18 +15,18 @@ export function MapPage() {
   const selected = data.find((request) => request.id === selectedId) ?? data[0]
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <PageHeader
         eyebrow="Карта"
         title="Карта объектов и полевых контуров"
       />
 
-      <div className="grid gap-5 xl:grid-cols-[0.9fr_1.1fr]">
-        <Card className="space-y-4 p-5">
+      <div className="grid gap-4 xl:grid-cols-[0.9fr_1.1fr] xl:gap-5">
+        <Card className="order-2 max-h-[360px] space-y-3 overflow-y-auto p-3 sm:space-y-4 sm:p-5 xl:order-1 xl:max-h-none">
           {data.map((request) => (
             <button
               key={request.id}
-              className={`w-full rounded-[24px] border p-4 text-left transition ${
+              className={`w-full rounded-[20px] border p-3 text-left transition sm:rounded-[24px] sm:p-4 ${
                 request.id === selected?.id
                   ? 'border-teal-200 bg-teal-50/80'
                   : 'border-slate-200 bg-slate-50/60 hover:bg-white'
@@ -34,7 +34,7 @@ export function MapPage() {
               onClick={() => setSelectedId(request.id)}
               type="button"
             >
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Badge tone="neutral">{statusLabels[request.status]}</Badge>
                 <Badge tone={request.priority === 'critical' ? 'rose' : 'cyan'}>{priorityLabels[request.priority]}</Badge>
               </div>
@@ -44,8 +44,8 @@ export function MapPage() {
           ))}
         </Card>
 
-        <Card className="overflow-hidden p-0">
-          <div className="h-[560px]">
+        <Card className="order-1 overflow-hidden p-0 xl:order-2">
+          <div className="h-[420px] sm:h-[560px]">
             <Map
               attributionControl={false}
               initialViewState={{ latitude: 56.7, longitude: 61.1, zoom: 5.6 }}
