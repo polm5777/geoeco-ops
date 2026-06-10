@@ -1,6 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
 
-import type { FieldVisitStatus, UserRole } from '../common/domain.types'
+import type { FieldVisitStatus, ReportStatus, ThresholdState, UserRole } from '../common/domain.types'
 import { PrismaService } from '../prisma.service'
 import { BulkArchiveRequestsDto } from './dto/bulk-archive-requests.dto'
 import { BulkAssignRequestsDto } from './dto/bulk-assign-requests.dto'
@@ -269,6 +269,32 @@ export class RequestsService {
       request.fieldVisit.progress !== dto.progress ||
       !hasObservation ||
       metricChanged
+    const shouldUpsertReport = dto.status === 'review' || dto.status === 'completed'
+    const reportAuthor = shouldUpsertReport
+      ? await this.prisma.user.findFirst({
+          where: { role: 'analyst' },
+          select: { id: true },
+        })
+      : null
+    const reportStatus: ReportStatus = dto.status === 'completed' ? 'issued' : 'draft'
+    const reportRisk = resolveReportRisk(request.riskIndex, dto.metricThreshold)
+    const reportSummary = buildReportSummary({
+      requestTitle: request.title,
+      territoryName: request.territoryName,
+      riskIndex: request.riskIndex,
+      progress: dto.progress,
+      metricLabel: normalizedMetricLabel,
+      metricValue: dto.metricValue,
+      metricUnit: normalizedMetricUnit,
+      observation: normalizedObservation,
+    })
+    const reportRecommendations = buildReportRecommendations(reportRisk)
+    const reportKeyFindings = [
+      { label: 'Индекс риска', value: request.riskIndex, unit: '%' },
+      { label: 'Прогресс выезда', value: dto.progress, unit: '%' },
+      { label: normalizedMetricLabel, value: dto.metricValue, unit: normalizedMetricUnit },
+      { label: 'Наблюдений', value: hasObservation ? observations.length : observations.length + 1, unit: 'шт.' },
+    ]
 
     const metricOperation = existingMetric
       ? this.prisma.fieldMetric.update({
@@ -319,6 +345,31 @@ export class RequestsService {
             : undefined,
         },
       }),
+      ...(shouldUpsertReport
+        ? [
+            this.prisma.report.upsert({
+              where: { requestId: request.id },
+              create: {
+                requestId: request.id,
+                title: `Отчет по заявке ${request.number}`,
+                status: reportStatus,
+                authorId: reportAuthor?.id ?? currentUser.id,
+                contaminationRisk: reportRisk,
+                executiveSummary: reportSummary,
+                recommendations: reportRecommendations,
+                keyFindings: reportKeyFindings,
+              },
+              update: {
+                status: reportStatus,
+                generatedAt: new Date(),
+                contaminationRisk: reportRisk,
+                executiveSummary: reportSummary,
+                recommendations: reportRecommendations,
+                keyFindings: reportKeyFindings,
+              },
+            }),
+          ]
+        : []),
     ])
 
     return this.findOne(request.id)
@@ -327,4 +378,67 @@ export class RequestsService {
 
 function normalizeText(value: string) {
   return value.trim().replace(/\s+/g, ' ').toLowerCase()
+}
+
+function resolveReportRisk(riskIndex: number, metricThreshold: ThresholdState): ThresholdState {
+  if (metricThreshold === 'critical' || riskIndex >= 75) {
+    return 'critical'
+  }
+
+  if (metricThreshold === 'attention' || riskIndex >= 45) {
+    return 'attention'
+  }
+
+  return 'normal'
+}
+
+function buildReportSummary({
+  requestTitle,
+  territoryName,
+  riskIndex,
+  progress,
+  metricLabel,
+  metricValue,
+  metricUnit,
+  observation,
+}: {
+  requestTitle: string
+  territoryName: string
+  riskIndex: number
+  progress: number
+  metricLabel: string
+  metricValue: number
+  metricUnit: string
+  observation: string
+}) {
+  return [
+    `По заявке «${requestTitle}» сформирована автоматическая сводка полевых материалов.`,
+    `Объект: ${territoryName}. Индекс риска: ${riskIndex}%. Прогресс выезда: ${progress}%.`,
+    `Ключевая метрика: ${metricLabel} — ${metricValue} ${metricUnit}.`,
+    `Последнее наблюдение: ${observation}.`,
+  ].join(' ')
+}
+
+function buildReportRecommendations(risk: ThresholdState) {
+  if (risk === 'critical') {
+    return [
+      'Передать материалы аналитику в приоритетном порядке',
+      'Проверить критичные точки и подтвердить результаты повторным контролем',
+      'Подготовить рекомендации по снижению экологического риска',
+    ]
+  }
+
+  if (risk === 'attention') {
+    return [
+      'Провести аналитическую проверку отклонений',
+      'Сопоставить полевые показатели с предыдущими обследованиями',
+      'Определить необходимость повторного выезда',
+    ]
+  }
+
+  return [
+    'Зафиксировать результаты в итоговой сводке',
+    'Оставить объект на плановом мониторинге',
+    'Использовать данные как базовую линию для следующих обследований',
+  ]
 }
